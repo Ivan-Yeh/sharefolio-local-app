@@ -1,0 +1,40 @@
+# Builds the desktop app on each platform. Run it from the Actions tab, then
+# download the results from the run's Artifacts section.
+name: Build desktop app
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: build:mac
+            files: release/*.dmg
+          - os: windows-latest
+            script: build:win
+            files: release/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: node scripts/python.js setup
+        env:
+          PYTHON: python
+      - run: npm run ${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharefolio-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

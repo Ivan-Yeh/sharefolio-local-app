@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang }}"> 
+<head>
+    <title>Sharefolio - {{ t('settings.title') }}</title>
+    
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="description" content="Sharefolio">
+    <meta name="author" content="Ivan YeH">    
+    <!-- <link rel="shortcut icon" href="favicon.ico">  -->
+    
+    <!-- FontAwesome JS-->
+    <!-- <script defer src="assets/plugins/fontawesome/js/all.min.js"></script> -->
+    <script defer src="{{ url_for('static', filename='assets/plugins/fontawesome/js/all.min.js') }}"></script>
+    
+    <!-- App CSS -->  
+    <!-- <link id="theme-style" rel="stylesheet" href="assets/css/portal.css"> -->
+    <link id="theme-style" rel="stylesheet" href="{{ url_for('static', filename='assets/css/portal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head> 
+
+<body class="app">   	
+    {% set active_page = 'settings' %}
+    {% include "_header.html" %}
+    
+    <div class="app-wrapper">
+		<div class="container-xl">		
+			<div>
+				<br>
+			</div>    
+			<h1 class="app-page-title">{{ t('settings.title') }}</h1>
+			{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}
+			<div class="app-card-body p-4">
+				<div class="row gx-5 gy-3">
+					<div class="col-12 col-lg-9">
+					{% for category, message in messages %}
+						{{ message }}
+					{% endfor %}
+					</div><!--//col-->
+				</div><!--//row-->
+			</div><!--//app-card-body-->
+			{% endif %}
+			{% endwith %}
+			<hr class="mb-4">
+			<div class="row g-4 settings-section">
+				<div class="col-12 col-md-4">
+					<h3 class="section-title">{{ t('settings.section_portfolio') }}</h3>
+					<div class="section-intro">{{ t('settings.section_portfolio_intro') }}</div>
+				</div>
+				<div class="col-12 col-md-8">
+					<div class="app-card app-card-settings shadow-sm p-4">
+						<div class="app-card-body">
+							<form method="POST" action="{{ url_for('settings') }}">
+								<input type="hidden" name="form_name" value="base_currency">
+								<div class="mb-3">
+									<label class="form-label">{{ t('settings.base_currency') }}</label>
+									<select name="base_currency" class="form-select" style="max-width:200px;">
+										{% for c in supported_currencies %}
+										<option value="{{ c }}" {% if c == base_currency %}selected{% endif %}>{{ c }}</option>
+										{% endfor %}
+									</select>
+									<div class="form-text">{{ t('settings.base_currency_help') }}</div>
+								</div>
+								<div class="mb-3">
+									<label class="form-label">{{ t('settings.data_directory') }}</label>
+									<div class="d-flex align-items-center gap-2" style="max-width:500px;">
+										<input type="text" class="form-control" value="{{ app_data_dir }}" readonly>
+										<a href="/open-data-folder" class="btn app-btn-secondary text-nowrap" onclick="fetch('/open-data-folder'); return false;">
+											<i class="fa fa-folder-open me-1"></i>{{ t('settings.show_in_finder' if is_macos else 'settings.show_in_explorer') }}
+										</a>
+									</div>
+									<div class="form-text">{{ t('settings.data_directory_help') }}</div>
+								</div>
+								<button type="submit" class="btn app-btn-primary">{{ t('settings.save_reload') }}</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div><!--//row-->
+			<hr class="my-4">
+			<div class="row g-4 settings-section">
+				<div class="col-12 col-md-4">
+					<h3 class="section-title">{{ t('settings.section_language') }}</h3>
+					<div class="section-intro">{{ t('settings.section_language_intro') }}</div>
+				</div>
+				<div class="col-12 col-md-8">
+					<div class="app-card app-card-settings shadow-sm p-4">
+						<div class="app-card-body">
+							<form method="POST" action="{{ url_for('settings') }}">
+								<input type="hidden" name="form_name" value="language">
+								<div class="mb-3">
+									<label class="form-label">{{ t('settings.language') }}</label>
+									<select name="language" class="form-select" style="max-width:200px;">
+										{% for lang_code in supported_languages %}
+										<option value="{{ lang_code }}" {% if lang_code == language %}selected{% endif %}>{{ language_names[lang_code] }}</option>
+										{% endfor %}
+									</select>
+									<div class="form-text">{{ t('settings.language_help') }}</div>
+								</div>
+								<button type="submit" class="btn app-btn-primary">{{ t('settings.save') }}</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div><!--//row-->
+			<hr class="my-4">
+			<div class="row g-4 settings-section">
+				<div class="col-12 col-md-4">
+					<h3 class="section-title">{{ t('settings.section_exchanges') }}</h3>
+					<div class="section-intro">{{ t('settings.section_exchanges_intro') }}</div>
+				</div>
+				<div class="col-12 col-md-8">
+					<div class="app-card app-card-settings shadow-sm p-4">
+						<div class="app-card-body">
+							<table class="table mb-0">
+								<thead><tr><th>{{ t('settings.col_code') }}</th><th>{{ t('settings.col_exchange') }}</th><th>{{ t('settings.col_currency') }}</th></tr></thead>
+								<tbody>
+									<tr><td><code>US</code></td><td>NYSE / NASDAQ</td><td>USD 🇺🇸</td></tr>
+									<tr><td><code>AX</code></td><td>ASX (Australia)</td><td>AUD 🇦🇺</td></tr>
+									<tr><td><code>TO</code></td><td>TSX (Canada)</td><td>CAD 🇨🇦</td></tr>
+									<tr><td><code>TW</code></td><td>TWSE (Taiwan)</td><td>TWD 🇹🇼</td></tr>
+									<tr><td><code>TWO</code></td><td>OTC Market (Taiwan)</td><td>TWD 🇹🇼</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div><!--//row-->
+			<hr class="my-4">
+		</div><!--//container-fluid-->
+	    
+	    {% include "_footer.html" %}
+	    
+    </div><!--//app-wrapper-->    					
+
+
+	<!-- JavaScript -->
+	<script src="{{ url_for('static', filename='assets/plugins/popper.min.js') }}"></script>
+	<script src="{{ url_for('static', filename='assets/plugins/bootstrap/js/bootstrap.min.js') }}"></script>
+
+	<!-- Charts JS -->
+	<script src="{{ url_for('static', filename='assets/plugins/chart.js/chart.min.js') }}"></script>
+	<script src="{{ url_for('static', filename='assets/js/index-charts.js') }}"></script>
+
+	<!-- Page-Specific JS -->
+	<script src="{{ url_for('static', filename='assets/js/app.js') }}"></script>
+
+	{% include "loading.html" %}
+
+</body>
+</html> 
+

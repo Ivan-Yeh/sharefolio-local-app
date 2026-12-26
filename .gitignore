@@ -210,3 +210,11 @@ __marimo__/
 data/
 .vscode/
 CLAUDE.md
+
+# Desktop app
+node_modules/
+.venv/
+backend-build/
+backend-dist/
+release/
+!*.spec

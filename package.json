@@ -1,0 +1,69 @@
+{
+  "name": "sharefolio",
+  "productName": "Sharefolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Share portfolio tracker",
+  "author": "Ivan Yeh",
+  "main": "electron/main.js",
+  "scripts": {
+    "setup": "npm install && node scripts/python.js setup",
+    "start": "electron .",
+    "build:backend": "node scripts/python.js build",
+    "build:mac": "npm run build:backend && electron-builder --mac --publish never",
+    "build:win": "npm run build:backend && electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.sharefolio.desktop",
+    "productName": "Sharefolio",
+    "directories": {
+      "buildResources": "assets",
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-dist/sharefolio-backend",
+        "to": "backend"
+      }
+    ],
+    "electronLanguages": [
+      "en",
+      "en_US",
+      "zh_TW",
+      "en-US",
+      "zh-TW"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.finance",
+      "icon": "assets/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Sharefolio-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sharefolio-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Sharefolio-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

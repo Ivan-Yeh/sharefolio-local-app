@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang }}">
+<head>
+    <title>Sharefolio - {{ t('tax.title') }}</title>
+
+    <!-- Meta -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sharefolio">
+    <meta name="author" content="Ivan YeH">
+
+    <!-- FontAwesome JS-->
+    <script defer src="{{ url_for('static', filename='assets/plugins/fontawesome/js/all.min.js') }}"></script>
+
+    <!-- App CSS -->
+    <link id="theme-style" rel="stylesheet" href="{{ url_for('static', filename='assets/css/portal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <style>
+        .tax-table.table > :not(caption) > * > * { padding: 0.6rem 0.5rem !important; }
+        .tax-table.table > :not(caption) > * > :first-child { padding-left: 1rem !important; }
+        .tax-table.table > :not(caption) > * > :last-child { padding-right: 1rem !important; }
+        .tax-table.table > thead > tr > th { letter-spacing: 0.02em !important; }
+        .tax-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .tax-table td.num { white-space: nowrap; }
+        .tax-table .tax-sale td { background: #f7f9fb !important; }
+        .tax-sale-details { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+        .tax-table tfoot td { border-bottom: 0; }
+        .tax-table tfoot .tax-net td { font-weight: 700; border-top: 1px solid #d5d9e0; }
+        .tax-table .note { width: 20%; min-width: 7rem; padding-left: 1.25rem !important; white-space: normal; overflow-wrap: anywhere; }
+        .tax-section { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 1rem; }
+    </style>
+</head>
+
+{% macro money(value) %}{{ "{:,.2f}".format(value) }}{% endmacro %}
+{% macro gain(value) %}<span class="{{ 'text-success' if value >= 0 else 'text-danger' }}">{{ "{:+,.2f}".format(value) }}</span>{% endmacro %}
+{% macro fee(value) %}{{ "-{:,.2f}".format(value) if value else "0.00" }}{% endmacro %}
+{% macro day(value) %}{{ value.day }} {{ value.strftime('%b %Y') }}{% endmacro %}
+{# quantities: up to 4 decimals, without trailing zeros #}
+{% macro number(value) %}{{ "{:,.4f}".format(value).rstrip('0').rstrip('.') }}{% endmacro %}
+{# prices: 2 to 4 decimals #}
+{% macro unit_price(value) %}{% set digits = "{:,.4f}".format(value) %}{{ digits[:-2] ~ digits[-2:].rstrip('0') }}{% endmacro %}
+
+<body class="app">
+    {% set active_page = 'tax' %}
+    {% include "_header.html" %}
+
+    <div class="app-wrapper">
+        <div class="container-xl">
+            <div class="app-content pt-3 p-md-3 p-lg-4">
+                <h1 class="app-page-title">{{ t('tax.title') }}</h1>
+                <p>{{ t('tax.intro') }}</p>
+
+                <div class="app-card shadow-sm p-4 mb-4">
+                    <form method="GET" action="{{ url_for('tax') }}" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="start" class="form-label">{{ t('tax.start_date') }}</label>
+                            <input type="date" id="start" name="start" class="form-control" value="{{ start }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="end" class="form-label">{{ t('tax.end_date') }}</label>
+                            <input type="date" id="end" name="end" class="form-control" value="{{ end }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="currency" class="form-label">{{ t('common.currency') }}</label>
+                            <select id="currency" name="currency" class="form-select">
+                                <option value="base" {% if currency_mode == 'base' %}selected{% endif %}>{{ t('tax.base_currency', currency=base_currency) }}</option>
+                                <option value="asset" {% if currency_mode == 'asset' %}selected{% endif %}>{{ t('tax.asset_currency') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn app-btn-primary w-100">{{ t('tax.calculate') }}</button>
+                        </div>
+                    </form>
+                    {% if error %}
+                    <div class="text-danger mt-3" role="alert">{{ t(error) }}</div>
+                    {% endif %}
+                </div>
+
+                {% if gains is not none %}
+                <h2 class="tax-section">{{ t('tax.section_gains') }}</h2>
+                {% if not gains %}
+                <div class="app-card shadow-sm p-4 mb-4">{{ t('tax.no_sales') }}</div>
+                {% endif %}
+
+                {% for stock in gains %}
+                <div class="app-card app-card-orders-table shadow-sm mb-4 tax-stock">
+                    <div class="app-card-header p-3 d-flex justify-content-between align-items-center">
+                        <h3 class="app-card-title mb-0">{{ stock.ticker }} <small class="text-muted">{{ names.get(stock.ticker ~ '.' ~ stock.exchange, '') }}</small></h3>
+                        <span class="text-muted">{{ exchange_names[stock.exchange] }} &middot; {{ stock.currency }} {{ currency_icons[stock.currency] }}</span>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0 tax-table">
+                                <thead>
+                                    <tr>
+                                        <th class="cell">{{ t('tax.purchase_date') }}</th>
+                                        <th class="cell num">{{ t('common.quantity') }}</th>
+                                        <th class="cell num">{{ t('tax.purchase_price') }}</th>
+                                        <th class="cell num">{{ t('tax.cost') }}</th>
+                                        <th class="cell num">{{ t('tax.proceeds') }}</th>
+                                        <th class="cell num">{{ t('tax.gain') }}</th>
+                                        <th class="cell note">{{ t('common.note') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sale in stock.sales %}
+                                    <tr class="tax-sale">
+                                        <td class="cell" colspan="6">
+                                            <div class="tax-sale-details">
+                                                <strong>{{ t('tax.sold_on', date=day(sale.date)) }}</strong>
+                                                <span>{{ t('common.quantity') }}: <strong>{{ number(sale.quantity) }}</strong></span>
+                                                <span>{{ t('tax.sale_price') }}: <strong>{{ unit_price(sale.price) }}</strong></span>
+                                                <span>{{ t('tax.proceeds') }}: <strong>{{ money(sale.proceeds) }}</strong></span>
+                                            </div>
+                                        </td>
+                                        <td class="cell note">{{ sale.note }}</td>
+                                    </tr>
+                                    {% for parcel in sale.parcels %}
+                                    <tr>
+                                        <td class="cell">{{ day(parcel.purchase_date) }}</td>
+                                        <td class="cell num">{{ number(parcel.quantity) }}</td>
+                                        <td class="cell num">{{ unit_price(parcel.purchase_price) }}{% if parcel.split_adjusted %}<br><small class="text-muted">{{ t('tax.split_adjusted') }}</small>{% endif %}</td>
+                                        <td class="cell num">{{ money(parcel.cost) }}</td>
+                                        <td class="cell num">{{ money(parcel.proceeds) }}</td>
+                                        <td class="cell num">{{ gain(parcel.gain) }}</td>
+                                        <td class="cell note">{{ parcel.note }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if sale.unmatched_quantity %}
+                                    <tr>
+                                        <td class="cell text-danger">{{ t('tax.no_purchase') }}</td>
+                                        <td class="cell num">{{ number(sale.unmatched_quantity) }}</td>
+                                        <td class="cell" colspan="5"></td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="cell" colspan="3">{{ t('tax.before_fees') }}</td>
+                                        <td class="cell num">{{ money(stock.cost) }}</td>
+                                        <td class="cell num">{{ money(stock.proceeds) }}</td>
+                                        <td class="cell num">{{ gain(stock.gain) }}</td>
+                                        <td class="cell"></td>
+                                    </tr>
+                                    <tr class="tax-fees">
+                                        <td class="cell" colspan="5">{{ t('tax.fees_breakdown', purchases=money(stock.purchase_fees), sales=money(stock.sale_fees)) }}</td>
+                                        <td class="cell num">{{ fee(stock.fees) }}</td>
+                                        <td class="cell"></td>
+                                    </tr>
+                                    <tr class="tax-net">
+                                        <td class="cell" colspan="5">{{ t('tax.stock_total', ticker=stock.ticker) }}</td>
+                                        <td class="cell num">{{ gain(stock.net) }}</td>
+                                        <td class="cell"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        {% if stock.has_unmatched %}
+                        <div class="text-danger p-3">{{ t('tax.unmatched_warning') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if gains %}
+                <div class="app-card app-card-orders-table shadow-sm mb-4" id="tax-gains-total">
+                    <div class="app-card-header p-3">
+                        <h3 class="app-card-title mb-0">{{ t('tax.gains_total_title') }}</h3>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0 tax-table">
+                                <thead>
+                                    <tr>
+                                        <th class="cell">{{ t('common.currency') }}</th>
+                                        <th class="cell num">{{ t('tax.cost') }}</th>
+                                        <th class="cell num">{{ t('tax.proceeds') }}</th>
+                                        <th class="cell num">{{ t('tax.total_gains') }}</th>
+                                        <th class="cell num">{{ t('tax.total_losses') }}</th>
+                                        <th class="cell num">{{ t('tax.fees') }}</th>
+                                        <th class="cell num">{{ t('tax.net_gain') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for total in totals if total.has_sales %}
+                                    <tr>
+                                        <td class="cell">{{ total.currency }} {{ currency_icons[total.currency] }}</td>
+                                        <td class="cell num">{{ money(total.cost) }}</td>
+                                        <td class="cell num">{{ money(total.proceeds) }}</td>
+                                        <td class="cell num">{{ money(total.gains) }}</td>
+                                        <td class="cell num">{{ money(total.losses) }}</td>
+                                        <td class="cell num">{{ fee(total.trade_fees) }}</td>
+                                        <td class="cell num fw-bold">{{ gain(total.capital_gain) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h2 class="tax-section">{{ t('tax.section_income') }}</h2>
+                {% if not incomes %}
+                <div class="app-card shadow-sm p-4 mb-4">{{ t('tax.no_income') }}</div>
+                {% endif %}
+
+                {% for stock in incomes %}
+                <div class="app-card app-card-orders-table shadow-sm mb-4 tax-income">
+                    <div class="app-card-header p-3 d-flex justify-content-between align-items-center">
+                        <h3 class="app-card-title mb-0">{{ stock.ticker }} <small class="text-muted">{{ names.get(stock.ticker ~ '.' ~ stock.exchange, '') }}</small></h3>
+                        <span class="text-muted">{{ exchange_names[stock.exchange] }} &middot; {{ stock.currency }} {{ currency_icons[stock.currency] }}</span>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0 tax-table">
+                                <thead>
+                                    <tr>
+                                        <th class="cell">{{ t('common.date') }}</th>
+                                        <th class="cell num">{{ t('common.amount') }}</th>
+                                        <th class="cell num">{{ t('common.tax_credit') }}</th>
+                                        <th class="cell note">{{ t('common.note') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for entry in stock.entries %}
+                                    <tr>
+                                        <td class="cell">{{ day(entry.date) }}</td>
+                                        <td class="cell num">{{ money(entry.amount) }}</td>
+                                        <td class="cell num">{{ money(entry.tax_credit) }}</td>
+                                        <td class="cell note">{{ entry.note }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="cell">{{ t('tax.before_fees') }}</td>
+                                        <td class="cell num">{{ money(stock.amount) }}</td>
+                                        <td class="cell num">{{ money(stock.tax_credit) }}</td>
+                                        <td class="cell"></td>
+                                    </tr>
+                                    <tr class="tax-fees">
+                                        <td class="cell">{{ t('tax.fees') }}</td>
+                                        <td class="cell num">{{ fee(stock.fees) }}</td>
+                                        <td class="cell" colspan="2"></td>
+                                    </tr>
+                                    <tr class="tax-net">
+                                        <td class="cell">{{ t('tax.stock_total', ticker=stock.ticker) }}</td>
+                                        <td class="cell num">{{ money(stock.net) }}</td>
+                                        <td class="cell num">{{ money(stock.tax_credit) }}</td>
+                                        <td class="cell"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if incomes %}
+                <div class="app-card app-card-orders-table shadow-sm mb-4" id="tax-income-total">
+                    <div class="app-card-header p-3">
+                        <h3 class="app-card-title mb-0">{{ t('tax.income_total_title') }}</h3>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0 tax-table">
+                                <thead>
+                                    <tr>
+                                        <th class="cell">{{ t('common.currency') }}</th>
+                                        <th class="cell num">{{ t('tax.income_before_fees') }}</th>
+                                        <th class="cell num">{{ t('tax.fees') }}</th>
+                                        <th class="cell num">{{ t('tax.income_after_fees') }}</th>
+                                        <th class="cell num">{{ t('tax.tax_credits') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for total in totals if total.has_income %}
+                                    <tr>
+                                        <td class="cell">{{ total.currency }} {{ currency_icons[total.currency] }}</td>
+                                        <td class="cell num">{{ money(total.income_amount) }}</td>
+                                        <td class="cell num">{{ fee(total.income_fees) }}</td>
+                                        <td class="cell num fw-bold">{{ money(total.income) }}</td>
+                                        <td class="cell num">{{ money(total.tax_credit) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if totals %}
+                <h2 class="tax-section">{{ t('tax.section_total') }}</h2>
+                <div class="app-card app-card-orders-table shadow-sm mb-4" id="tax-total">
+                    <div class="app-card-header p-3">
+                        <h3 class="app-card-title mb-0">{{ t('tax.total_title') }}</h3>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="table-responsive">
+                            <table class="table mb-0 tax-table">
+                                <thead>
+                                    <tr>
+                                        <th class="cell">{{ t('common.currency') }}</th>
+                                        <th class="cell num">{{ t('tax.net_gain') }}</th>
+                                        <th class="cell num">{{ t('tax.income_after_fees') }}</th>
+                                        <th class="cell num">{{ t('tax.tax_credits') }}</th>
+                                        <th class="cell num">{{ t('tax.total_income') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for total in totals %}
+                                    <tr>
+                                        <td class="cell">{{ total.currency }} {{ currency_icons[total.currency] }}</td>
+                                        <td class="cell num">{{ gain(total.capital_gain) }}</td>
+                                        <td class="cell num">{{ money(total.income) }}</td>
+                                        <td class="cell num">{{ money(total.tax_credit) }}</td>
+                                        <td class="cell num fw-bold">{{ gain(total.total) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if totals|length > 1 %}
+                        <div class="text-muted p-3">{{ t('tax.multi_currency_note') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                <div class="alert alert-warning" role="note">
+                    <strong>{{ t('tax.disclaimer_title') }}</strong> {{ t('tax.disclaimer') }}
+                </div>
+            </div>
+        </div>
+
+        {% include "_footer.html" %}
+    </div><!--//app-wrapper-->
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='assets/plugins/popper.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/plugins/bootstrap/js/bootstrap.min.js') }}"></script>
+
+    <!-- Page-Specific JS -->
+    <script src="{{ url_for('static', filename='assets/js/app.js') }}"></script>
+
+    {% include "loading.html" %}
+</body>
+</html>
