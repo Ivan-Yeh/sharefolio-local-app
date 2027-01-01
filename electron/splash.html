@@ -10,15 +10,19 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #fff;
+            background: #f4f8fd;
         }
         .spinner {
             width: 60px;
             height: 60px;
-            border: 6px solid #ccc;
-            border-top: 6px solid #00b764;
+            border: 6px solid #dae6f2;
+            border-top: 6px solid #5a9fdc;
             border-radius: 50%;
             animation: spin 1s linear infinite;
+        }
+        @media (prefers-color-scheme: dark) { /* set in main.js */
+            body { background: #12181e; }
+            .spinner { border-color: #2c3844; border-top-color: #6db0ea; }
         }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>

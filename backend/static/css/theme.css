@@ -1,0 +1,123 @@
+/* All colours of the app, for the light and the dark theme. Other stylesheets, pages and
+   charts (static/js/theme.js) use these names, never colours of their own.
+
+   fill / on-fill: background and text of buttons and selected tabs
+   accent:         links, icons and selected menu items
+   gain / loss:    amounts, and BUY / SELL
+   blue … rose:    charts, icons and the soft backgrounds of cards (mixed with surface) */
+
+html[data-bs-theme] {
+  --sf-page: #f4f8fd;
+  --sf-surface: #ffffff;
+  --sf-tint: #e7f0fa;
+  --sf-border: #dae6f2;
+  --sf-text: #1f2f41;
+  --sf-muted: #5a6d83;
+  --sf-fill: #c8e0f7;
+  --sf-fill-hover: #b3d3f2;
+  --sf-on-fill: #1c4e7e;
+  --sf-accent: #2a6cab;
+  --sf-gain: #18754e;
+  --sf-loss: #b83941;
+  --sf-warn: #93620f;
+  --sf-shadow: 0 1px 3px rgba(36, 50, 64, 0.06);
+  --sf-shadow-high: 0 12px 40px rgba(36, 50, 64, 0.18);
+  --sf-backdrop: rgba(36, 50, 64, 0.3);
+  --sf-blue: #5a9fdc;
+  --sf-teal: #4fb5a5;
+  --sf-violet: #9488dd;
+  --sf-amber: #eeb35c;
+  --sf-rose: #e58791;
+  --sf-chart-1: var(--sf-blue);
+  --sf-chart-2: var(--sf-amber);
+  --sf-chart-3: var(--sf-teal);
+  color-scheme: light;
+}
+
+html[data-bs-theme="dark"] {
+  --sf-page: #12181e;
+  --sf-surface: #1a222b;
+  --sf-tint: #222d38;
+  --sf-border: #2c3844;
+  --sf-text: #dde6ee;
+  --sf-muted: #94a4b4;
+  --sf-fill: #28496a;
+  --sf-fill-hover: #325a82;
+  --sf-on-fill: #dcedfc;
+  --sf-accent: #8fc4f3;
+  --sf-gain: #6fcf9f;
+  --sf-loss: #f2938f;
+  --sf-warn: #ecc277;
+  --sf-shadow: none;
+  --sf-shadow-high: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --sf-backdrop: rgba(0, 0, 0, 0.55);
+  --sf-blue: #6db0ea;
+  --sf-teal: #5cc4b3;
+  --sf-violet: #a99df0;
+  --sf-amber: #f0bd70;
+  --sf-rose: #ee9aa3;
+  --sf-chart-1: var(--sf-blue);
+  --sf-chart-2: var(--sf-amber);
+  --sf-chart-3: var(--sf-teal);
+  color-scheme: dark;
+}
+
+/* Slices of the pie chart */
+html[data-bs-theme] {
+  --sf-pie: var(--sf-blue) var(--sf-teal) var(--sf-amber) var(--sf-violet) var(--sf-rose) #86cbe8 #a9c97c #d39cc6;
+}
+
+/* The same colours under the names Bootstrap uses */
+html[data-bs-theme] {
+  --bs-body-bg: var(--sf-surface);
+  --bs-body-color: var(--sf-text);
+  --bs-emphasis-color: var(--sf-text);
+  --bs-secondary-color: var(--sf-muted);
+  --bs-tertiary-bg: var(--sf-tint);
+  --bs-border-color: var(--sf-border);
+  --bs-primary: var(--sf-accent);
+  --bs-link-color: var(--sf-accent);
+  --bs-link-hover-color: var(--sf-text);
+}
+html a { color: var(--sf-accent); }
+.text-muted { color: var(--sf-muted) !important; }
+
+/* ── Light / Dark switch (templates/_theme_switch.html) ─────────────────── */
+.theme-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--sf-border);
+  border-radius: 50px;
+  background: var(--sf-tint);
+}
+.theme-switch button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 50px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sf-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.theme-switch button:hover { color: var(--sf-text); }
+.theme-switch button[aria-pressed="true"] {
+  color: var(--sf-text);
+  background: var(--sf-surface);
+  box-shadow: var(--sf-shadow);
+}
+.app-sidepanel-footer .theme-switch { margin: 8px 16px 10px; }
+
+/* The home page has no side menu. Icons only, to fit beside the text. */
+.theme-switch-floating { position: fixed; left: 16px; bottom: 16px; z-index: 10; }
+.theme-switch-floating .theme-switch { background: var(--sf-surface); }
+.theme-switch-floating .theme-switch button { padding: 8px; font-size: 0; gap: 0; }
+.theme-switch-floating .theme-switch button[aria-pressed="true"] { background: var(--sf-fill); }

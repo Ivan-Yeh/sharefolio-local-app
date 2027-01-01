@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}"> 
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}"> 
 <head>
     <title>Sharefolio - {{ t('incomes.title') }}</title>
     
@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    {% include "_theme.html" %}
 </head> 
 
 <body class="app">   	
@@ -102,15 +103,15 @@
 				<div class="app-card app-card-orders-table shadow-sm mb-5">
 					<div class="app-card-body">
 						<div class="table-responsive">
-							<table class="table app-table-hover mb-0 text-left">
+							<table class="table app-table-hover mb-0 text-left entries-table">
 								<thead>
 									<tr>
 										<th class="cell" hidden>id</th>
 										<th class="cell">{{ t('common.date') }}</th>
 										<th class="cell">{{ t('common.ticker') }}</th>
-										<th class="cell">{{ t('common.exchange') }}</th>
+										<th class="cell col-exchange">{{ t('common.exchange') }}</th>
 										<th class="cell">{{ t('common.currency') }}</th>
-										<th class="cell">{{ t('common.fx') }}</th>
+										<th class="cell col-fx">{{ t('common.fx') }}</th>
 										<th class="cell">{{ t('common.amount') }}</th>
 										<th class="cell">{{ t('common.tax_credit') }}</th>
 										<th class="cell">{{ t('common.fees') }}</th>
@@ -123,16 +124,16 @@
 									{% for income in incomes %}
 									<tr>
 										<td class="cell" hidden>{{ income.id }}</td>
-										<td class="cell">{{ income.date_display }}</td>
-										<td class="cell">{{ income.ticker }}</td>
-										<td class="cell">{{ exchange_names[income.exchange] }} </td>
-										<td class="cell">{{ income.currency }} {{ currency_icons[income.currency] }}</td>
-										<td class="cell">{{ '%.6g' % income.fx if income.fx and income.fx == income.fx else '' }}</td>
-										<td class="cell">{{ income.amount }}</td>
-										<td class="cell">{{ income.imputation }}</td>
-										<td class="cell">{{ income.fees }}</td>
+										<td class="cell text-nowrap">{{ income.date_display }}</td>
+										<td class="cell">{{ income.ticker }}<small class="ticker-exchange">{{ exchange_names[income.exchange] }}</small></td>
+										<td class="cell col-exchange">{{ exchange_names[income.exchange] }}</td>
+										<td class="cell">{{ income.currency }} {{ currency_icons[income.currency] }}{% if income.fx and income.fx == income.fx %}<small class="currency-fx">{{ t('common.fx') }} {{ '%.6g' % income.fx }}</small>{% endif %}</td>
+										<td class="cell col-fx">{{ '%.6g' % income.fx if income.fx and income.fx == income.fx else '' }}</td>
+										<td class="cell">{{ income.amount | round(6) }}</td>
+										<td class="cell">{{ income.imputation | round(6) }}</td>
+										<td class="cell">{{ income.fees | round(6) }}</td>
 										<td class="cell">{{ "{:,.2f}".format((income.amount + income.imputation - income.fees) | round(2)) }}</td>
-										<td class="cell">{{ income.note or '' }}</td>
+										<td class="cell col-note">{{ income.note or '' }}</td>
 										<td class="cell"><a class="btn-sm app-btn-secondary loading" href="/incomes/edit/{{ income.id }}" style="white-space:nowrap;">{{ t('common.edit') }}</a></td>
 									</tr>
 									{% endfor %}

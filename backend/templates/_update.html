@@ -1,0 +1,13 @@
+{# "A new version is available" bar at the top of every page. Behaviour: static/js/update.js #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/update.css') }}">
+<div class="update-notice" id="update-notice" popover="manual" role="status">
+    <div>
+        <strong id="update-notice-title" data-text="{{ t('update.available') }}"></strong>
+        <span id="update-notice-text" data-after="{{ t('update.after_download') }}">{{ t('update.notice') }}</span>
+    </div>
+    <div class="update-notice-buttons">
+        <button type="button" id="update-notice-close" data-after="{{ t('claude.close') }}">{{ t('update.later') }}</button>
+        <a id="update-notice-download" href="{{ download_page }}" target="_blank" rel="noopener">{{ t('update.download') }}</a>
+    </div>
+</div>
+<script defer src="{{ url_for('static', filename='js/update.js') }}"></script>

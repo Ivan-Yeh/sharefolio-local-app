@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}"> 
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}"> 
 <head>
     <title>Sharefolio - {{ t('settings.title') }}</title>
     
@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    {% include "_theme.html" %}
 </head> 
 
 <body class="app">   	
@@ -132,6 +133,27 @@
 					</div>
 				</div>
 			</div><!--//row-->
+			<div id="update-settings" hidden>
+				<hr class="my-4">
+				<div class="row g-4 settings-section">
+					<div class="col-12 col-md-4">
+						<h3 class="section-title">{{ t('update.section') }}</h3>
+						<div class="section-intro">{{ t('update.section_intro') }}</div>
+					</div>
+					<div class="col-12 col-md-8">
+						<div class="app-card app-card-settings shadow-sm p-4">
+							<div class="app-card-body">
+								<p class="mb-2">{{ t('update.current') }} <strong id="update-current"></strong></p>
+								<p id="update-result" role="status"
+								   data-checking="{{ t('update.checking') }}" data-latest="{{ t('update.latest') }}"
+								   data-available="{{ t('update.available') }}" data-failed="{{ t('update.failed') }}"></p>
+								<button type="button" class="btn app-btn-secondary" id="update-check">{{ t('update.check') }}</button>
+								<a class="btn app-btn-primary ms-2" id="update-settings-download" href="{{ download_page }}" target="_blank" rel="noopener" hidden>{{ t('update.download') }}</a>
+							</div>
+						</div>
+					</div>
+				</div><!--//row-->
+			</div>
 			<hr class="my-4">
 		</div><!--//container-fluid-->
 	    

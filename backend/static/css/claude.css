@@ -1,0 +1,94 @@
+/* "Launch Claude" button and dialog (templates/_claude.html). Standalone: the home page
+   does not load the other stylesheets. */
+.claude-launch,
+.claude-dialog button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 50px;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.claude-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* Solid, so it stands out from every other button. Also the one under "What's new". */
+.claude-launch,
+.news-actions .btn-enter {
+  color: var(--sf-surface);
+  background: var(--sf-accent);
+  border: 1px solid var(--sf-accent);
+}
+.claude-launch:hover,
+.news-actions .btn-enter:hover {
+  color: var(--sf-surface);
+  background: color-mix(in srgb, var(--sf-accent) 85%, var(--sf-text));
+}
+.claude-launch:disabled { opacity: 0.6; cursor: default; }
+
+/* A soft light passes over the button and the logo twinkles: 1.2 s, then 2 s of rest */
+.claude-launch { position: relative; overflow: hidden; }
+.claude-launch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .claude-launch::after { animation: claude-shine 3.2s ease-in-out 1s infinite; }
+  .claude-launch svg { animation: claude-twinkle 3.2s ease-in-out 1s infinite; }
+  .claude-launch:is(:hover, :disabled)::after,
+  .claude-launch:is(:hover, :disabled) svg { animation: none; }
+}
+@keyframes claude-shine { 0% { transform: translateX(-100%); } 37.5%, 100% { transform: translateX(100%); } }
+@keyframes claude-twinkle { 0%, 37.5%, 100% { transform: none; } 18.75% { transform: rotate(90deg) scale(1.35); } }
+
+/* Right end of the top bar */
+.app-header-content { display: flex; align-items: center; }
+.app-header-content .claude-launch { margin-left: auto; }
+
+/* Home page, next to "Open portfolio" */
+.hero .claude-launch {
+  font-size: 1rem;
+  padding: 14px 28px;
+  margin-left: 12px;
+}
+
+.claude-dialog {
+  width: min(460px, calc(100vw - 40px));
+  margin: auto;
+  padding: 28px;
+  border: none;
+  border-radius: 16px;
+  color: var(--sf-text);
+  background: var(--sf-surface);
+  box-shadow: var(--sf-shadow-high);
+}
+.claude-dialog::backdrop { background: var(--sf-backdrop); }
+.claude-dialog h2 { font-size: 1.2rem; font-weight: 700; margin: 0 0 12px; color: inherit; }
+.claude-dialog p { font-size: 0.95rem; line-height: 1.55; margin: 0; white-space: pre-line; color: var(--sf-muted); }
+
+.claude-dialog-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.claude-dialog [hidden] { display: none; }
+.claude-dialog .claude-primary { color: var(--sf-on-fill); background: var(--sf-fill); border: 1px solid var(--sf-fill); }
+.claude-dialog .claude-primary:hover { background: var(--sf-fill-hover); }
+.claude-dialog .claude-secondary { color: var(--sf-text); background: var(--sf-surface); border: 1px solid var(--sf-border); }
+
+.claude-spinner {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 14px;
+  border: 3px solid var(--sf-border);
+  border-top-color: var(--sf-accent);
+  border-radius: 50%;
+  animation: claude-spin 0.9s linear infinite;
+}
+@keyframes claude-spin { to { transform: rotate(360deg); } }

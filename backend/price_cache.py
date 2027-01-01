@@ -94,6 +94,19 @@ def last_updated() -> float:
         return 0.0
 
 
+def covers(all_symbols: list[str], inception_date) -> bool:
+    """Whether the last download included all these symbols, from this date on."""
+    try:
+        con = _open()
+        meta = dict(con.execute("SELECT key, value FROM cache_meta"))
+        con.close()
+    except Exception:
+        return False
+    return (set(all_symbols) <= set(meta.get("symbols", "").split(","))
+            and "inception_date" in meta
+            and pd.Timestamp(meta["inception_date"]) <= pd.Timestamp(inception_date))
+
+
 def _split_factors(splits: pd.DataFrame) -> pd.DataFrame:
     """Per day, the product of all split ratios that took effect after that day."""
     ratios = splits.where(splits > 0).fillna(1.0)

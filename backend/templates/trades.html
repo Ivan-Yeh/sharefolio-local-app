@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}"> 
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}"> 
 <head>
     <title>Sharefolio - {{ t('trades.title') }}</title>
     
@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    {% include "_theme.html" %}
 </head> 
 
 <body class="app">   	
@@ -103,15 +104,15 @@
 				<div class="app-card app-card-orders-table shadow-sm mb-5">
 					<div class="app-card-body">
 						<div class="table-responsive">
-							<table class="table app-table-hover mb-0 text-left">
+							<table class="table app-table-hover mb-0 text-left entries-table">
 								<thead>
 									<tr>
 										<th class="cell" hidden>id</th>
 										<th class="cell">{{ t('common.date') }}</th>
 										<th class="cell">{{ t('common.ticker') }}</th>
-										<th class="cell">{{ t('common.exchange') }}</th>
+										<th class="cell col-exchange">{{ t('common.exchange') }}</th>
 										<th class="cell">{{ t('common.currency') }}</th>
-										<th class="cell">{{ t('common.fx') }}</th>
+										<th class="cell col-fx">{{ t('common.fx') }}</th>
 										<th class="cell">{{ t('common.type') }}</th>
 										<th class="cell">{{ t('common.quantity') }}</th>
 										<th class="cell">{{ t('common.price') }}</th>
@@ -125,11 +126,11 @@
 									{% for trade in trades %}
 									<tr>
 										<td class="cell" hidden>{{ trade.id }}</td>
-										<td class="cell">{{ trade.date_display }}</td>
-										<td class="cell">{{ trade.ticker }}</td>
-										<td class="cell">{{ exchange_names[trade.exchange] }} </td>
-										<td class="cell">{{ trade.currency }} {{ currency_icons[trade.currency] }}</td>
-										<td class="cell">{{ '%.6g' % trade.fx if trade.fx and trade.fx == trade.fx else '' }}</td>
+										<td class="cell text-nowrap">{{ trade.date_display }}</td>
+										<td class="cell">{{ trade.ticker }}<small class="ticker-exchange">{{ exchange_names[trade.exchange] }}</small></td>
+										<td class="cell col-exchange">{{ exchange_names[trade.exchange] }}</td>
+										<td class="cell">{{ trade.currency }} {{ currency_icons[trade.currency] }}{% if trade.fx and trade.fx == trade.fx %}<small class="currency-fx">{{ t('common.fx') }} {{ '%.6g' % trade.fx }}</small>{% endif %}</td>
+										<td class="cell col-fx">{{ '%.6g' % trade.fx if trade.fx and trade.fx == trade.fx else '' }}</td>
 										{% if trade.type == 'BUY' %} 
 											<td class="cell"><span class="badge bg-success">{{ trade.type }}</span></td>
 										{% elif trade.type == 'SELL' %}
@@ -137,9 +138,9 @@
 										{% else %}
 											<td class="cell"><span class="badge bg-warning">{{ trade.type }}</span></td>
 										{% endif %}
-										<td class="cell">{{ trade.quantity }}</td>
-										<td class="cell">{{ trade.price }}</td>
-										<td class="cell">{{ trade.fees }}</td>
+										<td class="cell">{{ trade.quantity | round(6) }}</td>
+										<td class="cell">{{ trade.price | round(6) }}</td>
+										<td class="cell">{{ trade.fees | round(6) }}</td>
 										{% if trade.type == 'BUY' %} 
 											<td class="cell">{{ "{:,.2f}".format((trade.price * -trade.quantity - trade.fees) | round(2)) }}</td>
 										{% elif trade.type == 'SELL' %}
@@ -147,7 +148,7 @@
 										{% else %}
 											<td class="cell">{{ "{:,.2f}".format(trade.price * -trade.quantity - trade.fees | round(2)) }}</td>
 										{% endif %}
-										<td class="cell">{{ trade.note or '' }}</td>
+										<td class="cell col-note">{{ trade.note or '' }}</td>
 										<td class="cell"><a class="btn-sm app-btn-secondary loading" href="/trades/edit/{{ trade.id }}" style="white-space:nowrap;">{{ t('common.edit') }}</a></td>
 									</tr>
 									{% endfor %}

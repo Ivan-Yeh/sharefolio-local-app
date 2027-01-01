@@ -1,11 +1,13 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, session, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
+const createClaude = require('./claude');
+const createUpdates = require('./updates');
 
 const BACKEND_START_TIMEOUT_MS = 120_000; // first launch can be slow while the OS scans the binaries
 const TOKEN = crypto.randomBytes(32).toString('hex');
@@ -36,6 +38,12 @@ function backendCommand() {
   }
   return [python, [path.join(root, 'backend', 'server.py')]];
 }
+
+const claude = createClaude({ app, shell }, () => {
+  const [command, args] = backendCommand();
+  return [command, [...args, '--mcp']];
+});
+const updates = createUpdates({ app, net });
 
 /** Start the backend and resolve with its URL once it reports its port. */
 function startBackend() {
@@ -92,6 +100,24 @@ function openExternal(url) {
   if (/^https?:\/\//i.test(url)) shell.openExternal(url);
 }
 
+/** Title bar, start screen and window background. The pages get their theme from the backend. */
+function setTheme(theme) {
+  nativeTheme.themeSource = theme === 'dark' ? 'dark' : 'light';
+  mainWindow?.setBackgroundColor(backgroundColor());
+}
+
+const backgroundColor = () => (nativeTheme.themeSource === 'dark' ? '#12181e' : '#f4f8fd');
+
+/** The theme the user chose, needed before the backend runs. */
+function savedTheme() {
+  const folder = process.env.SHAREFOLIO_DATA_DIR || path.join(app.getPath('appData'), 'Sharefolio');
+  try {
+    return JSON.parse(fs.readFileSync(path.join(folder, 'config.json'), 'utf8')).theme;
+  } catch {
+    return 'light'; // no settings yet
+  }
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     title: 'Sharefolio',
@@ -99,8 +125,10 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
+    backgroundColor: backgroundColor(),
     webPreferences: {
       partition: 'sharefolio', // in-memory: the port changes on every launch
+      preload: path.join(__dirname, 'preload.js'),
       devTools: !app.isPackaged,
     },
   });
@@ -145,6 +173,20 @@ function configureSession() {
   });
 
   ses.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+}
+
+/** Functions the pages can call through preload.js. Only Sharefolio's own pages may use them. */
+function configureBridge() {
+  const handle = (channel, handler) => ipcMain.handle(channel, (event, ...args) => {
+    if (!event.senderFrame || !isInternal(event.senderFrame.url)) throw new Error('Forbidden');
+    return handler(...args);
+  });
+  handle('claude:launch', (prompt, options) => claude.launch(prompt, { restart: options?.restart === true }));
+  handle('claude:is-installed', () => claude.isInstalled());
+  handle('claude:download', () => claude.download());
+  handle('theme:set', setTheme);
+  handle('updates:check', (force) => updates.check(force === true));
+  claude.repair().catch((error) => console.error('Could not repair the Claude connection:', error));
 }
 
 function configureMenu() {
@@ -192,6 +234,8 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     configureMenu();
     configureSession();
+    configureBridge();
+    setTheme(savedTheme());
     createWindow();
     try {
       backendUrl = await startBackend();

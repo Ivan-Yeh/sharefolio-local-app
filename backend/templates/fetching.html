@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}">
 <head>
     <title>{{ t('fetching.title') }}</title>
     <meta charset="utf-8">
@@ -23,14 +23,14 @@
             gap: 24px;
             text-align: center;
             padding: 2rem;
-            background: var(--bs-body-bg, #fff);
+            background: var(--sf-page);
             z-index: 9999;
         }
         .fetch-spinner {
             width: 56px;
             height: 56px;
-            border: 5px solid #e0e0e0;
-            border-top: 5px solid #00b764;
+            border: 5px solid var(--sf-border);
+            border-top: 5px solid var(--sf-accent);
             border-radius: 50%;
             animation: spin 0.9s linear infinite;
             flex-shrink: 0;
@@ -44,7 +44,7 @@
             margin: 0;
         }
         .fetch-sub {
-            color: #888;
+            color: var(--sf-muted);
             margin: 0;
             max-width: 380px;
             font-size: 0.9rem;
@@ -52,7 +52,7 @@
         }
         .fetch-status {
             font-size: 0.8rem;
-            color: #aaa;
+            color: var(--sf-muted);
             margin: 0;
         }
         .fetch-dots::after {
@@ -66,6 +66,7 @@
             75%  { content: '...'; }
         }
     </style>
+    {% include "_theme.html" %}
 </head>
 <body>
     <div class="fetching-wrap">

@@ -139,24 +139,28 @@ def read_trades() -> pd.DataFrame:
     return df
 
 
-def write_trades(df: pd.DataFrame) -> None:
-    """Replace all trades atomically (DELETE + INSERT in one transaction)."""
+def _replace_all(table: str, columns: list[str], df: pd.DataFrame) -> None:
     init_db()
-    cols = [c for c in _TRADES_COLS + _FX_ORIGIN_COLS if c in df.columns]
+    cols = [c for c in columns + _FX_ORIGIN_COLS if c in df.columns]
     rows = [tuple(row) for row in _clean(df[cols]).itertuples(index=False, name=None)]
     placeholders = ", ".join("?" * len(cols))
     col_list = ", ".join(cols)
     con = _open()
     try:
         con.execute("BEGIN EXCLUSIVE")
-        con.execute("DELETE FROM trades")
-        con.executemany(f"INSERT INTO trades ({col_list}) VALUES ({placeholders})", rows)
+        con.execute(f"DELETE FROM {table}")
+        con.executemany(f"INSERT INTO {table} ({col_list}) VALUES ({placeholders})", rows)
         con.commit()
     except Exception:
         con.rollback()
         raise
     finally:
         con.close()
+
+
+def write_trades(df: pd.DataFrame) -> None:
+    """Replace all trades atomically (DELETE + INSERT in one transaction). For CSV import only."""
+    _replace_all("trades", _TRADES_COLS, df)
 
 
 def read_incomes() -> pd.DataFrame:
@@ -175,21 +179,82 @@ def read_incomes() -> pd.DataFrame:
 
 
 def write_incomes(df: pd.DataFrame) -> None:
-    """Replace all incomes atomically (DELETE + INSERT in one transaction)."""
+    """Replace all incomes atomically (DELETE + INSERT in one transaction). For CSV import only."""
+    _replace_all("incomes", _INCOMES_COLS, df)
+
+
+# Single edits touch only their own rows. The app and the MCP server may write at the
+# same time, so rewriting a whole table could undo what the other one just saved. It
+# also keeps ids stable, which Claude relies on to edit a row it listed earlier.
+
+def insert(trades: list[dict], incomes: list[dict]) -> tuple[list[int], list[int]]:
+    """Add rows, all or none. Returns the ids of the new trades and incomes."""
     init_db()
-    cols = [c for c in _INCOMES_COLS + _FX_ORIGIN_COLS if c in df.columns]
-    rows = [tuple(row) for row in _clean(df[cols]).itertuples(index=False, name=None)]
-    placeholders = ", ".join("?" * len(cols))
-    col_list = ", ".join(cols)
     con = _open()
     try:
-        con.execute("BEGIN EXCLUSIVE")
-        con.execute("DELETE FROM incomes")
-        con.executemany(f"INSERT INTO incomes ({col_list}) VALUES ({placeholders})", rows)
+        con.execute("BEGIN IMMEDIATE")
+        ids = []
+        for table, columns, rows in (("trades", _TRADES_COLS, trades), ("incomes", _INCOMES_COLS, incomes)):
+            sql = (f"INSERT INTO {table} ({', '.join(columns)}) "
+                   f"VALUES ({', '.join('?' * len(columns))})")
+            ids.append([con.execute(sql, [row[c] for c in columns]).lastrowid for row in rows])
+        con.commit()
+        return ids[0], ids[1]
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
+
+def update(trades: dict[int, dict], incomes: dict[int, dict]) -> None:
+    """Overwrite rows, given by id, all or none. Raises LookupError if one does not exist.
+
+    If the date, currency or fx changed, the fx now counts as entered for the current
+    base currency, so the rate remembered from an earlier one is dropped.
+    """
+    init_db()
+    con = _open()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        for table, columns, rows in (("trades", _TRADES_COLS, trades), ("incomes", _INCOMES_COLS, incomes)):
+            for row_id, row in rows.items():
+                old = con.execute(f"SELECT date, currency, fx FROM {table} WHERE id = ?", (row_id,)).fetchone()
+                if old is None:
+                    raise LookupError(f"{table} {row_id}")
+                assignments = [f"{c} = ?" for c in columns]
+                same_date = pd.Timestamp(old[0]).normalize() == pd.Timestamp(row["date"])
+                if not (same_date and old[1:] == (row["currency"], row["fx"])):
+                    assignments += [f"{c} = NULL" for c in _FX_ORIGIN_COLS]
+                con.execute(f"UPDATE {table} SET {', '.join(assignments)} WHERE id = ?",
+                            [*(row[c] for c in columns), row_id])
         con.commit()
     except Exception:
         con.rollback()
         raise
+    finally:
+        con.close()
+
+
+def delete(trade_ids: list[int], income_ids: list[int]) -> None:
+    """Delete rows by id, all or none. Ids that don't exist are ignored."""
+    init_db()
+    con = _open()
+    try:
+        with con:
+            con.executemany("DELETE FROM trades WHERE id = ?", [(i,) for i in trade_ids])
+            con.executemany("DELETE FROM incomes WHERE id = ?", [(i,) for i in income_ids])
+    finally:
+        con.close()
+
+
+def fingerprint() -> tuple:
+    """Changes whenever a trade or income does."""
+    init_db()
+    con = _open()
+    try:
+        return tuple(hash(tuple(con.execute(f"SELECT * FROM {table} ORDER BY id")))
+                     for table in ("trades", "incomes"))
     finally:
         con.close()
 

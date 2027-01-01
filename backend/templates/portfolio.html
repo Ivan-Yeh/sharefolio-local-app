@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}"> 
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}"> 
 <head>
     <title>Sharefolio - {{ t('portfolio.title') }}</title>
     
@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    {% include "_theme.html" %}
 </head> 
 
 <body class="app">   	
@@ -173,14 +174,13 @@
 												<canvas id="portfolioValueBase"></canvas>
 												<script>
 													const portfolioValueBase = document.getElementById("portfolioValueBase");
-													new Chart(portfolioValueBase, {
+													themedChart(portfolioValueBase, {
 													type: "line",
 													data: {
 														labels: {{ portfolioValueBase_dates | tojson }},
 														datasets: [{
 														label: "TWR",
 														data: {{ portfolioValueBase_values | tojson }},
-														borderColor: "#00b764",
 														tension: 0.2,
 														pointRadius: 2
 														}]
@@ -255,7 +255,7 @@
 												<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 												<script>
 													const portfolioWeightsBase = document.getElementById("portfolioWeightsBase");
-													new Chart(portfolioWeightsBase, {
+													themedChart(portfolioWeightsBase, {
 														type: "pie",
 														data: {
 															labels: {{ all_asset_tickers | tojson }},
@@ -311,7 +311,7 @@
 												const portfolioHistoryBase = document.getElementById('portfolioHistoryBase');
 												const initialPeriod = 'monthly';
 
-												let portfolioHistoryBaseChart = new Chart(portfolioHistoryBase, {
+												let portfolioHistoryBaseChart = themedChart(portfolioHistoryBase, {
 													type: 'bar',
 													data: {
 													labels: dataByPeriodBase[initialPeriod].labels,
@@ -319,13 +319,11 @@
 														{
 														label: '{{ t("chart.capital_gains") }}',
 														data: dataByPeriodBase[initialPeriod].capital_gains,
-														backgroundColor: 'rgba(0, 183, 100, 0.75)',
 														stack: 'combined',
 														},
 														{
 														label: '{{ t("chart.income") }}',
 														data: dataByPeriodBase[initialPeriod].income,
-														backgroundColor: 'rgba(99, 179, 237, 0.8)',
 														stack: 'combined',
 														},
 														{
@@ -397,35 +395,6 @@
 
 						<div id="multi-view" class="tab-pane-modern">
 							<!-- <h4>Multi-Currency View</h4> -->
-							<style>
-								.subtab-buttons {
-									display: flex;
-									gap: 10px;
-									margin-bottom: 15px;
-								}
-
-								.subtab-buttons button {
-									padding: 8px 16px;
-									border: none;
-									background-color: #e0e0e0;
-									border-radius: 4px;
-									cursor: pointer;
-								}
-
-								.subtab-buttons button.active {
-									background-color: #00ff77d0;
-									color: black;
-								}
-
-								.subtab-content {
-									display: none;
-									padding: 15px;
-								}
-
-								.subtab-content.active {
-									display: block;
-								}
-							</style>
 							<h4>{{ t('portfolio.tab_asset') }}</h4>
 							<div class="subtab-buttons">
 								{% for currency in currencies if portfolio_total_contribution_asset_currencies[currency] > 0 %}
@@ -510,14 +479,13 @@
 														<canvas id="portfolioValue-{{ currency }}"></canvas>
 														<script>
 															const portfolioValue{{ currency }} = document.getElementById("portfolioValue-{{ currency }}");
-															new Chart(portfolioValue{{ currency }}, {
+															themedChart(portfolioValue{{ currency }}, {
 															type: "line",
 															data: {
 																labels: {{ portfolioValueAsset_dates[currency] | tojson }},
 																datasets: [{
 																label: "TWR",
 																data: {{ portfolioValueAsset_values[currency] | tojson }},
-																borderColor: "#00b764",
 																tension: 0.2,
 																pointRadius: 2
 																}]
@@ -592,7 +560,7 @@
 														<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 														<script>
 															const portfolioWeights{{ currency }} = document.getElementById("portfolioWeights-{{ currency }}");
-															new Chart(portfolioWeights{{ currency }}, {
+															themedChart(portfolioWeights{{ currency }}, {
 																type: "pie",
 																data: {
 																	labels: {{ all_asset_tickers_asset_currencies[currency] | tojson }},
@@ -648,7 +616,7 @@
 														const portfolioHistory{{ currency }} = document.getElementById('portfolioHistory{{ currency }}');
 														const initialPeriod{{ currency }} = 'monthly';
 
-														let portfolioHistory{{ currency }}Chart = new Chart(portfolioHistory{{ currency }}, {
+														let portfolioHistory{{ currency }}Chart = themedChart(portfolioHistory{{ currency }}, {
 															type: 'bar',
 															data: {
 															labels: dataByPeriod{{ currency }}[initialPeriod{{ currency }}].labels,
@@ -656,13 +624,11 @@
 																{
 																label: '{{ t("chart.capital_gains") }}',
 																data: dataByPeriod{{ currency }}[initialPeriod{{ currency }}].capital_gains,
-																backgroundColor: 'rgba(0, 183, 100, 0.75)',
 																stack: 'combined',
 																},
 																{
 																label: '{{ t("chart.income") }}',
 																data: dataByPeriod{{ currency }}[initialPeriod{{ currency }}].income,
-																backgroundColor: 'rgba(99, 179, 237, 0.8)',
 																stack: 'combined',
 																},
 																{

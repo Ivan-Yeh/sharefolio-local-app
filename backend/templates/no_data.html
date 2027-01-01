@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}">
 <head>
     <title>Sharefolio - {{ t('no_data.title') }}</title>
     <meta charset="utf-8">
@@ -8,6 +8,7 @@
     <script defer src="{{ url_for('static', filename='assets/plugins/fontawesome/js/all.min.js') }}"></script>
     <link id="theme-style" rel="stylesheet" href="{{ url_for('static', filename='assets/css/portal.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    {% include "_theme.html" %}
 </head>
 
 <body class="app">

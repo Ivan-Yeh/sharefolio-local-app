@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}">
 <head>
     <title>Sharefolio - {{ t('tax.title') }}</title>
 
@@ -22,13 +22,14 @@
         .tax-table.table > thead > tr > th { letter-spacing: 0.02em !important; }
         .tax-table .num { text-align: right; font-variant-numeric: tabular-nums; }
         .tax-table td.num { white-space: nowrap; }
-        .tax-table .tax-sale td { background: #f7f9fb !important; }
+        .tax-table .tax-sale td { background: var(--sf-tint) !important; }
         .tax-sale-details { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
         .tax-table tfoot td { border-bottom: 0; }
-        .tax-table tfoot .tax-net td { font-weight: 700; border-top: 1px solid #d5d9e0; }
+        .tax-table tfoot .tax-net td { font-weight: 700; border-top: 1px solid var(--sf-border); }
         .tax-table .note { width: 20%; min-width: 7rem; padding-left: 1.25rem !important; white-space: normal; overflow-wrap: anywhere; }
         .tax-section { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 1rem; }
     </style>
+    {% include "_theme.html" %}
 </head>
 
 {% macro money(value) %}{{ "{:,.2f}".format(value) }}{% endmacro %}

@@ -1,7 +1,7 @@
 {
   "name": "sharefolio",
   "productName": "Sharefolio",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Share portfolio tracker",
   "author": "Ivan Yeh",

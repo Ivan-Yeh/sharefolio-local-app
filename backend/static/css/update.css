@@ -1,0 +1,46 @@
+/* "A new version is available" bar at the top (templates/_update.html). Standalone: the home
+   page does not load modern.css. */
+.update-notice {
+  inset: 8px auto auto 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(560px, calc(100vw - 48px));
+  margin: 0;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid var(--sf-border);
+  border-radius: 22px;
+  color: var(--sf-text);
+  background: var(--sf-surface);
+  box-shadow: var(--sf-shadow-high);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.update-notice:popover-open { display: flex; align-items: center; gap: 16px; }
+.update-notice strong { font-weight: 600; }
+.update-notice span { color: var(--sf-muted); }
+.update-notice-buttons { display: flex; flex-shrink: 0; gap: 6px; }
+.update-notice button,
+.update-notice a {
+  font: inherit;
+  font-weight: 600;
+  padding: 5px 14px;
+  border: none;
+  border-radius: 50px;
+  color: var(--sf-muted);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.update-notice button:hover { color: var(--sf-text); background: var(--sf-tint); }
+html .update-notice a { color: var(--sf-on-fill); background: var(--sf-fill); }
+.update-notice a:hover { background: var(--sf-fill-hover); }
+.update-notice [hidden] { display: none; }
+
+/* Narrow window: leave room for the "Launch Claude" button beside it */
+@media (max-width: 1000px) {
+  .update-notice { max-width: min(510px, calc(100vw - 48px)); padding-left: 14px; font-size: 0.8125rem; }
+  .update-notice:popover-open { gap: 8px; }
+  .update-notice-buttons { gap: 2px; }
+  .update-notice button,
+  .update-notice a { padding: 5px 12px; }
+}

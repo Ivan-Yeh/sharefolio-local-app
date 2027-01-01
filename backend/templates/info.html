@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}">
 <head>
     <title>Sharefolio - {{ t('info.title') }}</title>
     <meta charset="utf-8">
@@ -16,34 +16,36 @@
             font-weight: 700;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: #888;
+            color: var(--sf-muted);
             padding: 18px 20px 6px;
+            scroll-margin-top: 70px; /* clear the fixed top bar when linked to */
         }
         .accordion-button.btn-link {
             font-weight: 600;
-            color: #222;
+            color: var(--sf-text);
             font-size: 0.95rem;
         }
         .accordion-button.btn-link:not(.collapsed) {
-            color: #00b764;
+            color: var(--sf-accent);
         }
-        .accordion-body { font-size: 0.92rem; color: #444; line-height: 1.7; }
+        .accordion-body { font-size: 0.92rem; color: var(--sf-text); line-height: 1.7; }
         .accordion-body code {
-            background: #f0f7f4;
+            background: var(--sf-tint);
             border-radius: 4px;
             padding: 1px 5px;
-            color: #00875a;
+            color: var(--sf-text);
             font-size: 0.88rem;
         }
         .info-hero {
-            background: linear-gradient(135deg, #f0faf5, #e6f4ed);
+            background: var(--sf-tint);
             border-radius: 16px;
             padding: 36px 40px;
             margin-bottom: 28px;
         }
-        .info-hero h1 { font-weight: 800; color: #0f2a1c; }
-        .info-hero p  { color: #555; margin: 0; }
+        .info-hero h1 { font-weight: 800; color: var(--sf-text); }
+        .info-hero p  { color: var(--sf-muted); margin: 0; }
     </style>
+    {% include "_theme.html" %}
 </head>
 
 <body class="app">
@@ -104,6 +106,36 @@
 									</div>
 								</div>
 							</div>
+
+                            <div class="accordion-item">
+								<h2 class="accordion-header" id="faq-h-22">
+									<button class="accordion-button btn btn-link collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-22">
+                                        {{ t('faq.q22') | safe }}
+									</button>
+								</h2>
+								<div id="faq-22" class="accordion-collapse collapse" aria-labelledby="faq-h-22">
+									<div class="accordion-body">
+                                        {{ t('faq.a22') | safe }}
+									</div>
+								</div>
+							</div>
+
+                            <div class="faq-section-title" id="claude">{{ t('faq.section_claude') }}</div>
+
+                            {% for n in range(15, 22) %}
+                            <div class="accordion-item">
+								<h2 class="accordion-header" id="faq-h-{{ n }}">
+									<button class="accordion-button btn btn-link collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ n }}">
+                                        {{ t('faq.q%d' % n) | safe }}
+									</button>
+								</h2>
+								<div id="faq-{{ n }}" class="accordion-collapse collapse" aria-labelledby="faq-h-{{ n }}">
+									<div class="accordion-body">
+                                        {{ t('faq.a%d' % n) | safe }}
+									</div>
+								</div>
+							</div>
+                            {% endfor %}
 
                             <div class="faq-section-title">{{ t('faq.section_recording') }}</div>
 

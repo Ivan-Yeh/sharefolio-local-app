@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}"> 
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}"> 
 <head>
     <title>Sharefolio - {{ t('holdings.title') }}</title>
     
@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    {% include "_theme.html" %}
 </head> 
 
 <body class="app">   	
@@ -132,13 +133,13 @@
 											<table class="table app-table-hover mb-0 text-left sortable-table">
 												<thead>
 													<tr>
-														<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 														<th class="cell"></th>
 													</tr>
 												</thead>
@@ -213,13 +214,13 @@
 											<table class="table app-table-hover mb-0 text-left sortable-table">
 												<thead>
 													<tr>
-														<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 														<th class="cell"></th>
 													</tr>
 												</thead>
@@ -294,13 +295,13 @@
 											<table class="table app-table-hover mb-0 text-left sortable-table">
 												<thead>
 													<tr>
-														<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }} <span class="sort-icon">↕</span></th>
-														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="4">{{ t('holdings.col_value', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=base_currency) }}&nbsp;<span class="sort-icon">↕</span></th>
+														<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 														<th class="cell"></th>
 													</tr>
 												</thead>
@@ -374,35 +375,6 @@
 
 						<div id="multi-view" class="tab-pane-modern">
 							<!-- <h4>Multi-Currency View</h4> -->
-							<style>
-								.subtab-buttons {
-									display: flex;
-									gap: 10px;
-									margin-bottom: 15px;
-								}
-
-								.subtab-buttons button {
-									padding: 8px 16px;
-									border: none;
-									background-color: #e0e0e0;
-									border-radius: 4px;
-									cursor: pointer;
-								}
-
-								.subtab-buttons button.active {
-									background-color: #00ff77d0;
-									color: black;
-								}
-
-								.subtab-content {
-									display: none;
-									padding: 15px;
-								}
-
-								.subtab-content.active {
-									display: block;
-								}
-							</style>
 							<h4>{{ t('holdings.tab_asset') }}</h4>
 							<p>{{ t('holdings.asset_currency_note') }}</p>
 							<div class="subtab-buttons">
@@ -447,13 +419,13 @@
 												<table class="table app-table-hover mb-0 text-left sortable-table">
 													<thead>
 														<tr>
-															<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 															<th class="cell"></th>
 														</tr>
 													</thead>
@@ -528,13 +500,13 @@
 												<table class="table app-table-hover mb-0 text-left sortable-table">
 													<thead>
 														<tr>
-															<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 															<th class="cell"></th>
 														</tr>
 													</thead>
@@ -609,13 +581,13 @@
 												<table class="table app-table-hover mb-0 text-left sortable-table">
 													<thead>
 														<tr>
-															<th class="cell" data-col="0">{{ t('common.ticker') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="1">{{ t('common.currency') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="2">{{ t('common.price') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="3">{{ t('common.quantity') }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }} <span class="sort-icon">↕</span></th>
-															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }} <span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="0">{{ t('common.ticker') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="1">{{ t('common.currency') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="2">{{ t('common.price') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="3">{{ t('common.quantity') }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="4">{{ t('holdings.col_value', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="5">{{ t('holdings.col_total_return_dollar', currency=curr_code) }}&nbsp;<span class="sort-icon">↕</span></th>
+															<th class="cell" data-col="6">{{ t('holdings.col_total_return_pct') }}&nbsp;<span class="sort-icon">↕</span></th>
 															<th class="cell"></th>
 														</tr>
 													</thead>
@@ -754,11 +726,11 @@
 	{% include "loading.html" %}
 
 	<style>
-		th[data-col] { cursor: pointer; user-select: none; white-space: nowrap; }
-		th[data-col]:hover { background: rgba(0,183,100,0.06); }
-		.sort-icon { opacity: 0.35; font-size: 0.75em; margin-left: 3px; }
+		th[data-col] { cursor: pointer; user-select: none; }
+		th[data-col]:hover { background: var(--sf-tint); }
+		.sort-icon { opacity: 0.75; font-size: 0.75em; margin-left: 3px; }
 		th[data-col].sort-asc .sort-icon,
-		th[data-col].sort-desc .sort-icon { opacity: 1; color: #00b764; }
+		th[data-col].sort-desc .sort-icon { opacity: 1; color: var(--sf-accent); }
 	</style>
 	<script>
 		document.querySelectorAll('table.sortable-table').forEach(function(table) {

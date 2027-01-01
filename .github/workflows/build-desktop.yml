@@ -1,8 +1,17 @@
 # Builds the desktop app on each platform. Run it from the Actions tab, then
 # download the results from the run's Artifacts section.
+#
+# With "Create a draft release" ticked, the files are also added to a draft release for the
+# version in package.json. Users are told about it once you publish the draft.
 name: Build desktop app
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create a draft release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,3 +47,22 @@ jobs:
           name: sharefolio-${{ matrix.os }}
           path: ${{ matrix.files }}
           if-no-files-found: error
+
+  release:
+    if: inputs.release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          gh release create "v$version" files/* --draft --target "$GITHUB_SHA" \
+            --title "Sharefolio v$version" --notes-file .github/release-notes.md

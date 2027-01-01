@@ -1,0 +1,11 @@
+{# Light / Dark switch, bottom left. Behaviour: static/js/theme.js #}
+<div class="theme-switch" role="group" aria-label="{{ t('theme.label') }}">
+    <button type="button" data-theme="light" title="{{ t('theme.light') }}" aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>
+        {{ t('theme.light') }}
+    </button>
+    <button type="button" data-theme="dark" title="{{ t('theme.dark') }}" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z"/></svg>
+        {{ t('theme.dark') }}
+    </button>
+</div>

@@ -3,6 +3,8 @@
 Listens on a free localhost port and prints `SHAREFOLIO_PORT=<port>` to stdout,
 which electron/main.js reads. Exits when the process that started it goes away,
 so a crashed Electron never leaves a backend running.
+
+With `--mcp` it is the MCP server that Claude Desktop starts instead, see mcp_server.py.
 """
 
 import multiprocessing
@@ -14,10 +16,6 @@ import socket
 import sys
 import threading
 import time
-
-import uvicorn
-
-from app import app
 
 
 def _exit_with_parent() -> None:
@@ -44,6 +42,10 @@ def _exit_with_parent() -> None:
 
 
 def main() -> None:
+    import uvicorn
+
+    from app import app
+
     _exit_with_parent()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -56,4 +58,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--mcp" in sys.argv[1:]:
+        import mcp_server
+
+        mcp_server.main()
+    else:
+        main()

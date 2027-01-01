@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-bs-theme="{{ theme }}">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -8,64 +8,52 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
     <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet" />
     <style>
-        :root {
-            --green: #00b764;
-            --green-dark: #007d44;
-            --green-pale: #e6f9f0;
-        }
-
         /* ── Hero ─────────────────────────────────────────────── */
         .hero {
-            background: linear-gradient(135deg, #0f1923 0%, #152b1e 60%, #1a3a28 100%);
+            background: linear-gradient(115deg,
+                color-mix(in srgb, var(--sf-blue) 18%, var(--sf-surface)),
+                color-mix(in srgb, var(--sf-violet) 13%, var(--sf-surface)) 60%,
+                color-mix(in srgb, var(--sf-teal) 16%, var(--sf-surface)));
             padding: 100px 0 80px;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse at 70% 50%, rgba(0, 183, 100, 0.12) 0%, transparent 70%);
         }
         .hero-title {
-            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            font-size: clamp(2.4rem, 4.2vw, 3.4rem);
             font-weight: 800;
-            color: #fff;
+            color: var(--sf-text);
             letter-spacing: -0.02em;
             line-height: 1.15;
         }
         .hero-title span {
-            color: var(--green);
+            color: var(--sf-accent);
         }
         .hero-sub {
             font-size: 1.15rem;
-            color: rgba(255,255,255,0.65);
+            color: var(--sf-muted);
             max-width: 480px;
         }
-        .btn-enter {
-            background: var(--green);
+        html .btn-enter {
+            background: var(--sf-fill);
             border: none;
-            color: #fff;
+            color: var(--sf-on-fill);
             font-weight: 600;
             padding: 14px 36px;
             border-radius: 50px;
             font-size: 1rem;
-            transition: background 0.2s, transform 0.15s;
+            transition: background 0.2s;
             text-decoration: none;
             display: inline-block;
         }
+        .hero .btn-enter, .hero .claude-launch { vertical-align: middle; }
         .btn-enter:hover {
-            background: var(--green-dark);
-            color: #fff;
-            transform: translateY(-2px);
+            background: var(--sf-fill-hover);
         }
-        .badge-award {
+        html .badge-award {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(0,183,100,0.15);
-            border: 1px solid rgba(0,183,100,0.35);
-            color: #6effc0;
+            background: var(--sf-surface);
+            border: 1px solid var(--sf-border);
+            color: var(--sf-muted);
             padding: 6px 14px;
             border-radius: 50px;
             font-size: 0.82rem;
@@ -73,44 +61,73 @@
             margin-bottom: 24px;
         }
 
+        /* ── What's new ───────────────────────────────────────── */
+        .news { background: var(--sf-page); padding: 64px 0; }
+        .news-badge {
+            display: inline-block;
+            background: var(--sf-fill);
+            color: var(--sf-on-fill);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .news-text { color: var(--sf-muted); }
+        .news-more { font-weight: 600; }
+        .news-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+        .news-examples-title { font-size: 0.85rem; font-weight: 600; color: var(--sf-muted); margin-bottom: 12px; }
+        .news-example {
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 0 12px auto;
+            padding: 12px 18px;
+            border-radius: 18px 18px 4px 18px;
+            background: color-mix(in srgb, var(--sf-item) 18%, var(--sf-surface));
+            font-size: 0.95rem;
+        }
+        .news-example:nth-of-type(4n + 2) { --sf-item: var(--sf-blue); }
+        .news-example:nth-of-type(4n + 3) { --sf-item: var(--sf-teal); }
+        .news-example:nth-of-type(4n + 4) { --sf-item: var(--sf-amber); }
+        .news-example:nth-of-type(4n + 5) { --sf-item: var(--sf-violet); }
+        .news-example:last-child { margin-bottom: 0; }
+
         /* ── Feature cards ────────────────────────────────────── */
         .features { padding: 80px 0; }
         .feature-icon {
             width: 52px;
             height: 52px;
             border-radius: 14px;
-            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            background: color-mix(in srgb, var(--sf-item) 20%, var(--sf-surface));
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.35rem;
-            color: #fff;
+            color: var(--sf-item);
             margin-bottom: 16px;
             flex-shrink: 0;
         }
         .feature-card {
             padding: 32px 28px;
             border-radius: 16px;
-            border: 1px solid #e8f0ea;
-            background: #fff;
+            border: 1px solid var(--sf-border);
+            background: var(--sf-surface);
             height: 100%;
-            transition: box-shadow 0.2s, transform 0.2s;
         }
-        .feature-card:hover {
-            box-shadow: 0 8px 32px rgba(0,183,100,0.1);
-            transform: translateY(-3px);
-        }
+        .features .row > :nth-child(1) { --sf-item: var(--sf-blue); }
+        .features .row > :nth-child(2) { --sf-item: var(--sf-teal); }
+        .features .row > :nth-child(3) { --sf-item: var(--sf-violet); }
+        .features .row > :nth-child(4) { --sf-item: var(--sf-amber); }
         .feature-card h5 { font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
-        .feature-card p  { font-size: 0.9rem; color: #666; margin: 0; }
+        .feature-card p  { font-size: 0.9rem; color: var(--sf-muted); margin: 0; }
 
         /* ── Workflow steps ────────────────────────────────────── */
-        .workflow { background: var(--green-pale); padding: 72px 0; }
+        .workflow { background: var(--sf-tint); padding: 72px 0; }
         .step-number {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: var(--green);
-            color: #fff;
+            background: color-mix(in srgb, var(--sf-item) 38%, var(--sf-surface));
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -120,33 +137,36 @@
         }
         .step { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 32px; }
         .step:last-child { margin-bottom: 0; }
+        .step:nth-child(1) { --sf-item: var(--sf-blue); }
+        .step:nth-child(2) { --sf-item: var(--sf-teal); }
+        .step:nth-child(3) { --sf-item: var(--sf-violet); }
         .step-body h6 { font-weight: 700; margin-bottom: 4px; }
-        .step-body p  { font-size: 0.9rem; color: #555; margin: 0; }
+        .step-body p  { font-size: 0.9rem; color: var(--sf-muted); margin: 0; }
 
         /* ── Quote ────────────────────────────────────────────── */
         .quote-section { padding: 72px 0; }
         .quote-card {
-            background: #fff;
-            border-left: 5px solid var(--green);
+            background: var(--sf-surface);
+            border: 1px solid var(--sf-border);
             border-radius: 12px;
             padding: 36px 40px;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
         }
-        blockquote { font-size: 1.25rem; font-style: italic; color: #222; }
+        blockquote { font-size: 1.25rem; font-style: italic; }
 
         /* Override Start Bootstrap's height:100% which collapses flex columns */
         html, body { height: auto !important; min-height: 100vh; }
 
         /* ── Footer ───────────────────────────────────────────── */
         footer.site-footer {
-            background: #0f1923;
-            color: rgba(255,255,255,0.5);
+            border-top: 1px solid var(--sf-border);
+            color: var(--sf-muted);
             padding: 28px 0;
             font-size: 0.85rem;
             text-align: center;
         }
-        footer.site-footer a { color: var(--green); text-decoration: none; }
+        footer.site-footer a { text-decoration: none; }
     </style>
+    {% include "_theme.html" %}
 </head>
 <body class="d-flex flex-column">
 
@@ -154,10 +174,10 @@
 <section class="hero">
     <div class="container px-4 px-md-5 position-relative">
         <div class="row align-items-center gy-5">
-            <div class="col-lg-6">
+            <div class="col-lg-7">
                 <a href="#" class="badge-award text-decoration-none"
                    onclick="event.preventDefault(); window.open('https://ivan-yeh.github.io/sharefolio.html', '_blank');">
-                    <i class="bi bi-trophy-fill"></i>
+                    <i class="bi bi-trophy-fill" style="color:var(--sf-amber)"></i>
                     {{ t('index.badge_award') }}
                 </a>
                 <h1 class="hero-title mb-3">
@@ -170,23 +190,48 @@
                    onclick="event.preventDefault(); if(typeof showLoading==='function') showLoading(); window.location.href=this.dataset.nav;">
                     {{ t('index.open_portfolio') }} &rarr;
                 </a>
+                {% include "_claude.html" %}
             </div>
-            <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+            <div class="col-lg-5 d-none d-lg-flex justify-content-center">
                 <!-- Illustrative mini stats panel -->
-                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:32px 40px;min-width:320px;">
-                    <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin-bottom:6px;">{{ t('index.demo_total_value') }}</div>
-                    <div id="demo-portfolio-value" style="font-size:2rem;font-weight:800;color:#fff;margin-bottom:20px;">$0.00</div>
+                <div style="background:var(--sf-surface);border:1px solid var(--sf-border);border-radius:20px;padding:32px 40px;min-width:320px;">
+                    <div style="color:var(--sf-muted);font-size:0.8rem;margin-bottom:6px;">{{ t('index.demo_total_value') }}</div>
+                    <div id="demo-portfolio-value" style="font-size:2rem;font-weight:800;margin-bottom:20px;">$0.00</div>
                     <div class="d-flex gap-3">
-                        <div style="flex:1;background:rgba(0,183,100,0.12);border-radius:12px;padding:14px 16px;">
-                            <div style="color:rgba(255,255,255,0.45);font-size:0.75rem;">{{ t('index.demo_total_return') }}</div>
-                            <div id="demo-total-return" style="color:#6effc0;font-weight:700;font-size:1.05rem;">+0.0%</div>
+                        <div style="flex:1;background:color-mix(in srgb, var(--sf-teal) 15%, var(--sf-surface));border-radius:12px;padding:14px 16px;">
+                            <div style="color:var(--sf-muted);font-size:0.75rem;">{{ t('index.demo_total_return') }}</div>
+                            <div id="demo-total-return" style="color:var(--sf-gain);font-weight:700;font-size:1.05rem;">+0.0%</div>
                         </div>
-                        <div style="flex:1;background:rgba(0,183,100,0.12);border-radius:12px;padding:14px 16px;">
-                            <div style="color:rgba(255,255,255,0.45);font-size:0.75rem;">{{ t('index.demo_dividends') }}</div>
-                            <div id="demo-dividends" style="color:#6effc0;font-weight:700;font-size:1.05rem;">+0.0%</div>
+                        <div style="flex:1;background:color-mix(in srgb, var(--sf-amber) 15%, var(--sf-surface));border-radius:12px;padding:14px 16px;">
+                            <div style="color:var(--sf-muted);font-size:0.75rem;">{{ t('index.demo_dividends') }}</div>
+                            <div id="demo-dividends" style="color:var(--sf-gain);font-weight:700;font-size:1.05rem;">+0.0%</div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── What's new ───────────────────────────────────────────────────────── -->
+<section class="news">
+    <div class="container px-4 px-md-5">
+        <div class="row gy-5 align-items-center">
+            <div class="col-md-6">
+                <span class="news-badge">{{ t('index.news_badge') }}</span>
+                <h2 class="fw-bolder fs-2 mb-3">{{ t('index.news_title') }}</h2>
+                <p class="news-text">{{ t('index.news_body') }}</p>
+                <p class="news-text mb-4">{{ t('index.news_hint') | safe }}</p>
+                <div class="news-actions">
+                    <button type="button" class="btn-enter" onclick="document.getElementById('claude-launch').click()">{{ t('claude.button') }}</button>
+                    <a class="news-more" href="{{ url_for('info') }}#claude">{{ t('index.news_more') }}</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-5 offset-lg-1">
+                <div class="news-examples-title text-end">{{ t('index.news_examples') }}</div>
+                {% for n in range(1, 5) %}
+                <div class="news-example">{{ t('index.news_example%d' % n) }}</div>
+                {% endfor %}
             </div>
         </div>
     </div>
@@ -296,12 +341,14 @@
         {{ t('index.footer_copyright', year=year) | safe }}
         &nbsp;·&nbsp;
         <a href="{{ url_for('info') }}">{{ t('index.footer_faq') }}</a>
-        <br><small style="opacity:0.55;">Prices may be delayed up to 30 minutes.</small>
+        <br><small>Prices may be delayed up to 30 minutes.</small>
     </div>
 </footer>
 
 <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
 {% include "loading.html" %}
+<div class="theme-switch-floating">{% include "_theme_switch.html" %}</div>
+{% include "_update.html" %}
 <script>
 (function () {
     const valueEl   = document.getElementById('demo-portfolio-value');
